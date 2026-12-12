@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>omni.vector · Uni-Matrix</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #070b10;
+    --panel: #101820;
+    --line: #263844;
+    --text: #d9e7ed;
+    --muted: #91a5af;
+    --cyan: #65ddff;
+    --green: #72f0b1;
+    --amber: #ffd27a;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 32px;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.55 Consolas, "Courier New", monospace;
+  }
+  main { max-width: 1100px; margin: auto; }
+  h1, h2, h3 { color: var(--cyan); }
+  h1 { margin-bottom: 4px; }
+  .sub, .muted { color: var(--muted); }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px;
+  }
+  .figure {
+    min-height: 190px;
+    display: grid;
+    place-items: center;
+    text-align: center;
+  }
+  .core {
+    width: 112px;
+    height: 112px;
+    display: grid;
+    place-items: center;
+    border: 2px solid var(--cyan);
+    border-radius: 50%;
+    color: var(--green);
+    box-shadow: 0 0 28px #65ddff33, inset 0 0 20px #65ddff18;
+  }
+  .axis { color: var(--amber); margin-top: 12px; }
+  .metric { font-size: 1.7rem; color: var(--green); }
+  pre {
+    overflow-x: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background: #080d12;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 14px;
+  }
+  a { color: var(--cyan); }
+  button {
+    cursor: pointer;
+    border: 1px solid var(--cyan);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--cyan);
+    padding: 9px 14px;
+    font: inherit;
+  }
+  button:hover { background: #65ddff18; }
+  .status { color: var(--green); }
+  .warning { color: var(--amber); }
+  @media (max-width: 600px) { body { padding: 18px; } }
+</style>
+</head>
+
+<body>
+<main>
+  <header>
+    <h1>omni.vector · Uni-Matrix</h1>
+    <p class="sub">Figur · Identität · Achse · Daten — eine lesbare Systemansicht</p>
+  </header>
+
+  <section class="grid" aria-label="Uni-Figur und Achsen">
+    <article class="card figure">
+      <div>
+        <div class="core"><strong>UNI<br>FIGUR</strong></div>
+        <div class="axis">ROOT ↔ FLOW ↔ ECHO</div>
+      </div>
+    </article>
+
+    <article class="card">
+      <h2>Identitätskern</h2>
+      <p><strong>ID:</strong> omni.vector</p>
+      <p><strong>System:</strong> iki1uc · 4u · PX</p>
+      <p><strong>Prinzip:</strong> Identität wird über Ursprung, Bewegung und Spiegelung beschrieben.</p>
+    </article>
+
+    <article class="card">
+      <h2>4u-Response</h2>
+      <p>OK Zustimmung · NOK Ablehnung</p>
+      <p>FLOW Bewegung · BREAK Unterbrechung</p>
+      <p>ECHO Spiegelung · VOID neutral · ROOT Rückkehr</p>
+    </article>
+  </section>
+
+  <section class="card">
+    <h2>Figur-Logik</h2>
+    <pre>UNI-Figur
+├── ROOT  = Bezugspunkt / Rückkehr
+├── FLOW  = gerichtete Bewegung
+└── ECHO  = Spiegelung / Rückmeldung
+
+omni(x) = ROOT(x) + FLOW(x) + ECHO(x)</pre>
+    <p class="muted">Die Darstellung ordnet die Begriffe aus <code>ori.html</code> und <code>README.md</code>; sie behauptet keine zusätzliche Berechnung.</p>
+  </section>
+
+  <section class="grid">
+    <article class="card">
+      <h2>Vektordaten</h2>
+      <p class="muted">Werte werden aus den vorhandenen CSV-Dateien geladen. Tabellen werden nicht als reine Zahlenlisten fehlinterpretiert.</p>
+      <button id="loadButton" type="button">Daten laden</button>
+      <div id="dataStatus" class="muted" role="status" aria-live="polite">Noch nicht geladen.</div>
+    </article>
+
+    <article class="card">
+      <h2>Score-Hinweis</h2>
+      <div class="metric">15</div>
+      <p><code>slide.vector</code> hat laut <code>vektor-score-6.csv</code> den höchsten aufgeführten Score.</p>
+    </article>
+  </section>
+
+  <section class="card">
+    <h2>Geladene Werte</h2>
+    <pre id="output">Warte auf Daten…</pre>
+  </section>
+
+  <section class="card">
+    <h2>Systemdateien</h2>
+    <ul>
+      <li><a href="ori.html">omni.vector · Identity Layer</a></li>
+      <li><a href="README.md">README</a></li>
+      <li><a href="vektor-score-6.csv">Vektor-Scores</a></li>
+      <li><a href="achse-wert-6.csv">Achsenwerte</a></li>
+      <li><a href="ebene-vektor-8.csv">Ebenen-Vektoren</a></li>
+    </ul>
+  </section>
+</main>
+
+<script>
+const files = {
+  achse: "achse-wert-6.csv",
+  ebenen: "ebene-vektor-8.csv",
+  scores: "vektor-score-6.csv"
+};
+
+function parseCSV(text) {
+  const lines = text.trim().split(/\r?\n/).filter(Boolean);
+  if (lines.length < 2) return { headers: [], rows: [] };
+
+  const split = line => line.split("|")
+    .map(cell => cell.trim())
+    .filter(Boolean);
+
+  const headers = split(lines[0]);
+  const rows = lines.slice(2).map(line => {
+    const cells = split(line);
+    return Object.fromEntries(headers.map((key, i) => [key, cells[i] ?? ""]));
+  });
+
+  return { headers, rows };
+}
+
+async function loadTable(path) {
+  const response = await fetch(path);
+  if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
+  return parseCSV(await response.text());
+}
+
+document.getElementById("loadButton").addEventListener("click", async () => {
+  const status = document.getElementById("dataStatus");
+  const output = document.getElementById("output");
+  status.textContent = "Lade CSV-Dateien…";
+  status.className = "muted";
+
+  const result = {};
+  const errors = [];
+
+  for (const [name, path] of Object.entries(files)) {
+    try {
+      result[name] = await loadTable(path);
+    } catch (error) {
+      errors.push(error.message);
+      result[name] = null;
+    }
+  }
+
+  output.textContent = JSON.stringify(result, null, 2);
+
+  if (errors.length) {
+    status.textContent = "Teilweise geladen. Prüfe: " + errors.join(" · ");
+    status.className = "warning";
+  } else {
+    status.textContent = "Alle Tabellen erfolgreich geladen.";
+    status.className = "status";
+  }
+});
+</script>
+</body>
+</html>
